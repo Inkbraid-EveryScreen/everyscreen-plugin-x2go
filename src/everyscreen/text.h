@@ -9,7 +9,7 @@
 #include <string_view>
 #include <vector>
 
-namespace casement {
+namespace everyscreen {
 
 std::wstring widen(std::string_view utf8);
 std::string narrow(std::wstring_view utf16);
@@ -27,4 +27,4 @@ std::optional<std::vector<std::uint8_t>> parse_hex(std::string_view text);
 /// The message of a Windows error code, without the trailing line break.
 std::string system_message(unsigned long code);
 
-}  // namespace casement
+}  // namespace everyscreen

@@ -8,13 +8,13 @@
 #include <string_view>
 #include <vector>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 #include "x2go/kdrive.h"
 
 namespace testing {
 
 inline std::vector<std::uint8_t> bytes(const char* base64) {
-    auto v = casement::base64_decode(base64);
+    auto v = everyscreen::base64_decode(base64);
     return v ? *v : std::vector<std::uint8_t>{};
 }
 

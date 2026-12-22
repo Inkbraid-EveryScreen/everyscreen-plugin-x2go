@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace casement::sim {
+namespace everyscreen::sim {
 
 namespace {
 
@@ -71,7 +71,7 @@ std::uint32_t HostSurface::pixel(std::uint32_t x, std::uint32_t y) const {
     return p[0] | (p[1] << 8) | (p[2] << 16) | (std::uint32_t{p[3]} << 24);
 }
 
-std::unique_ptr<Casement> Casement::spawn(const std::wstring& program, const std::vector<std::wstring>& args,
+std::unique_ptr<EveryScreen> EveryScreen::spawn(const std::wstring& program, const std::vector<std::wstring>& args,
                                           bool echo_stderr, const std::vector<std::pair<std::string, std::string>>& env) {
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
     HANDLE in_read, in_write, out_read, out_write, err_read, err_write;
@@ -105,7 +105,7 @@ std::unique_ptr<Casement> Casement::spawn(const std::wstring& program, const std
         return nullptr;
     }
     CloseHandle(pi.hThread);
-    std::unique_ptr<Casement> c(new Casement());
+    std::unique_ptr<EveryScreen> c(new EveryScreen());
     c->process_ = pi.hProcess;
     c->stdin_ = in_write;
     c->stdout_ = out_read;
@@ -115,7 +115,7 @@ std::unique_ptr<Casement> Casement::spawn(const std::wstring& program, const std
     return c;
 }
 
-Casement::~Casement() {
+EveryScreen::~EveryScreen() {
     close_stdin();
     if (process_) {
         if (WaitForSingleObject(process_, 0) == WAIT_TIMEOUT) TerminateProcess(process_, 9);
@@ -128,7 +128,7 @@ Casement::~Casement() {
     if (process_) CloseHandle(process_);
 }
 
-void Casement::read_stdout() {
+void EveryScreen::read_stdout() {
     for (;;) {
         std::uint8_t len[4];
         DWORD got = 0, n = 0;
@@ -155,7 +155,7 @@ done:
     ready_.notify_all();
 }
 
-void Casement::read_stderr(bool echo) {
+void EveryScreen::read_stderr(bool echo) {
     std::string line;
     char buf[4096];
     DWORD n = 0;
@@ -177,7 +177,7 @@ void Casement::read_stderr(bool echo) {
     }
 }
 
-bool Casement::send(const json& msg) {
+bool EveryScreen::send(const json& msg) {
     if (!stdin_) return false;
     std::string body = msg.dump();
     std::uint32_t n = static_cast<std::uint32_t>(body.size());
@@ -189,7 +189,7 @@ bool Casement::send(const json& msg) {
            written == frame.size();
 }
 
-std::optional<json> Casement::recv(milliseconds timeout) {
+std::optional<json> EveryScreen::recv(milliseconds timeout) {
     std::unique_lock g(lock_);
     if (!ready_.wait_for(g, timeout, [&] { return !messages_.empty() || closed_; })) return std::nullopt;
     if (messages_.empty()) return std::nullopt;
@@ -198,19 +198,19 @@ std::optional<json> Casement::recv(milliseconds timeout) {
     return m;
 }
 
-std::optional<json> Casement::expect_type(milliseconds timeout, std::string_view type) {
+std::optional<json> EveryScreen::expect_type(milliseconds timeout, std::string_view type) {
     return expect(timeout, [&](const json& m) -> std::optional<json> {
         if (m.value("type", "") == type) return m;
         return std::nullopt;
     });
 }
 
-std::optional<json> Casement::hello(int protocol, milliseconds timeout) {
-    send(json{{"type", "hello"}, {"protocol", protocol}, {"app", "Casement test"}});
+std::optional<json> EveryScreen::hello(int protocol, milliseconds timeout) {
+    send(json{{"type", "hello"}, {"protocol", protocol}, {"app", "EveryScreen test"}});
     return expect_type(timeout, "hello");
 }
 
-void Casement::connect(std::string_view address, std::string_view password, std::string_view username,
+void EveryScreen::connect(std::string_view address, std::string_view password, std::string_view username,
                        const json& extra) {
     json m{{"type", "connect"}, {"address", address}, {"username", username}, {"password", password},
            {"title", "Test"}};
@@ -218,26 +218,26 @@ void Casement::connect(std::string_view address, std::string_view password, std:
     send(m);
 }
 
-void Casement::close_stdin() {
+void EveryScreen::close_stdin() {
     if (stdin_) {
         CloseHandle(stdin_);
         stdin_ = nullptr;
     }
 }
 
-std::optional<DWORD> Casement::wait(milliseconds timeout) {
+std::optional<DWORD> EveryScreen::wait(milliseconds timeout) {
     if (WaitForSingleObject(process_, static_cast<DWORD>(timeout.count())) != WAIT_OBJECT_0) return std::nullopt;
     DWORD code = 0;
     GetExitCodeProcess(process_, &code);
     return code;
 }
 
-std::vector<std::string> Casement::stderr_lines() {
+std::vector<std::string> EveryScreen::stderr_lines() {
     std::lock_guard g(lock_);
     return stderr_lines_;
 }
 
-std::pair<std::unique_ptr<HostSurface>, json> Casement::create_surface(std::uint32_t id, std::uint32_t width,
+std::pair<std::unique_ptr<HostSurface>, json> EveryScreen::create_surface(std::uint32_t id, std::uint32_t width,
                                                                        std::uint32_t height, std::uint32_t pad) {
     std::uint32_t stride = width * 4 + pad;
     std::uint64_t size = std::uint64_t{stride} * height;
@@ -281,4 +281,4 @@ bool write_ppm(const std::wstring& path, const std::uint8_t* bgrx, std::uint32_t
     return std::fclose(f) == 0;
 }
 
-}  // namespace casement::sim
+}  // namespace everyscreen::sim

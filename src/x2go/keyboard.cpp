@@ -19,7 +19,7 @@ using kdrive::mask_mod4;
 using kdrive::mask_mod5;
 using kdrive::mask_shift;
 
-// Set-1 scancodes Casement sends.
+// Set-1 scancodes EveryScreen sends.
 constexpr std::uint32_t sc_lctrl = 0x1D;
 constexpr std::uint32_t sc_lshift = 0x2A;
 constexpr std::uint32_t sc_rshift = 0x36;
@@ -434,11 +434,11 @@ std::vector<Action> Keyboard::key(std::uint32_t sc, bool down, Clock::time_point
     if (down) {
         const bool again = !down_.insert(sc).second;
         if (again) {
-            casement_repeats_ = true;
+            everyscreen_repeats_ = true;
             repeat_.reset();
         }
         send(out, true, keycode, mask());
-        if (!again && !casement_repeats_) repeat_ = Repeat{sc, keycode, now, now + timing_.delay};
+        if (!again && !everyscreen_repeats_) repeat_ = Repeat{sc, keycode, now, now + timing_.delay};
     } else {
         down_.erase(sc);
         if (repeat_ && repeat_->scancode == sc) repeat_.reset();
@@ -456,7 +456,7 @@ std::vector<Action> Keyboard::pointer(std::int32_t x, std::int32_t y, std::uint3
         pointer_x_ = px;
         pointer_y_ = py;
     }
-    // Casement: 1 left, 2 middle, 4 right; X: buttons 1, 2, 3.
+    // EveryScreen: 1 left, 2 middle, 4 right; X: buttons 1, 2, 3.
     static constexpr std::uint32_t bits[3] = {1, 2, 4};
     const std::uint32_t changed = (buttons ^ buttons_) & 7;
     for (std::uint32_t i = 0; i < 3; ++i) {
@@ -486,7 +486,7 @@ std::vector<Action> Keyboard::wheel(std::int32_t delta) {
 
 std::vector<Action> Keyboard::tick(Clock::time_point now) {
     std::vector<Action> out;
-    if (!repeat_ || casement_repeats_ || now < repeat_->next) return out;
+    if (!repeat_ || everyscreen_repeats_ || now < repeat_->next) return out;
     // A key whose release never arrives must not repeat for ever.
     if (now - repeat_->started > std::chrono::seconds(30)) {
         repeat_.reset();
@@ -499,7 +499,7 @@ std::vector<Action> Keyboard::tick(Clock::time_point now) {
 }
 
 std::optional<Keyboard::Clock::time_point> Keyboard::next_tick() const {
-    if (!repeat_ || casement_repeats_) return std::nullopt;
+    if (!repeat_ || everyscreen_repeats_) return std::nullopt;
     return repeat_->next;
 }
 

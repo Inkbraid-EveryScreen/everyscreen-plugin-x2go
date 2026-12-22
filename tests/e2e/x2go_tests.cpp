@@ -1,4 +1,4 @@
-// The plugin against a real X2Go server, through the casement-sim harness.
+// The plugin against a real X2Go server, through the everyscreen-sim harness.
 //
 // Configured through the environment (tools/e2e/x2go-server.sh env prints
 // it for its test server):
@@ -10,7 +10,7 @@
 //   X2GO_E2E_COMMAND         the desktop: twm and an xterm on #336699
 //   X2GO_E2E_RSA_FINGERPRINT optional: the SHA256 fingerprint of the
 //                            server's RSA host key
-// Without X2GO_E2E_HOST the tests are skipped, unless CASEMENT_E2E=1.
+// Without X2GO_E2E_HOST the tests are skipped, unless EVERYSCREEN_E2E=1.
 // Unix paths are turned into Wine's Z: paths.
 
 #include "check.h"
@@ -29,7 +29,7 @@
 
 #include "sim.h"
 
-using namespace casement::sim;
+using namespace everyscreen::sim;
 using namespace std::chrono_literals;
 
 namespace {
@@ -78,8 +78,8 @@ std::optional<Config> configured() {
     Config c;
     c.host = env("X2GO_E2E_HOST");
     if (c.host.empty()) {
-        if (env("CASEMENT_E2E") == "1") {
-            ::check::fail(__FILE__, __LINE__, "X2GO_E2E_HOST is set", "(CASEMENT_E2E=1 needs a server)");
+        if (env("EVERYSCREEN_E2E") == "1") {
+            ::check::fail(__FILE__, __LINE__, "X2GO_E2E_HOST is set", "(EVERYSCREEN_E2E=1 needs a server)");
             throw ::check::Abort();
         }
         std::fprintf(stderr, "skipped: X2GO_E2E_HOST isn't set\n");
@@ -130,8 +130,8 @@ std::optional<std::pair<int, bool>> us_key(char ch) {
 class Run {
 public:
     Run(const Config& cfg, const std::string& address, const std::string& password, const std::string& known_hosts) {
-        c_ = Casement::spawn(plugin_path(), {}, true,
-                             {{"CASEMENT_X2GO_LOG", "debug"}, {"CASEMENT_X2GO_KNOWN_HOSTS", known_hosts}});
+        c_ = EveryScreen::spawn(plugin_path(), {}, true,
+                             {{"EVERYSCREEN_X2GO_LOG", "debug"}, {"EVERYSCREEN_X2GO_KNOWN_HOSTS", known_hosts}});
         if (!c_ || !c_->hello()) throw std::runtime_error("the plugin didn't start");
         c_->connect(address, password, cfg.user);
     }
@@ -139,7 +139,7 @@ public:
         if (!closed_) close();
     }
 
-    /// Handles messages as Casement would until `done` or the timeout.
+    /// Handles messages as EveryScreen would until `done` or the timeout.
     bool pump(std::chrono::milliseconds timeout, const std::function<bool()>& done) {
         auto end = std::chrono::steady_clock::now() + timeout;
         while (!done()) {
@@ -245,7 +245,7 @@ private:
         }
     }
 
-    std::unique_ptr<Casement> c_;
+    std::unique_ptr<EveryScreen> c_;
     std::uint32_t next_surface_ = 1;
     bool closed_ = false;
 };
@@ -289,10 +289,10 @@ TEST(password_sign_in_and_desktop) {
     r.type("printf e2e-from-server | xsel -bi\n");
     CHECK(r.pump(15s, [&] { return r.clipboard_seen("e2e-from-server"); }));
     // ... and to it: the xterm reads it, changes it and sets it again.
-    r.send(json{{"type", "clipboard"}, {"text", "e2e-from-casement"}});
+    r.send(json{{"type", "clipboard"}, {"text", "e2e-from-everyscreen"}});
     std::this_thread::sleep_for(500ms);
     r.type("xsel -bo | tr a-z A-Z | xsel -bi\n");
-    CHECK(r.pump(15s, [&] { return r.clipboard_seen("E2E-FROM-CASEMENT"); }));
+    CHECK(r.pump(15s, [&] { return r.clipboard_seen("E2E-FROM-EVERYSCREEN"); }));
 
     // A click on the root window opens twm's menu.
     auto root = r.region(650, 450, 200, 200);
@@ -327,7 +327,7 @@ TEST(key_sign_in) {
         CHECK(code && *code == 0);
     }
     if (cfg->key_encrypted.empty()) return;
-    // Casement's password opens a key protected by a passphrase.
+    // EveryScreen's password opens a key protected by a passphrase.
     Run r(*cfg, cfg->address("&new&close=terminate&key=" + encode(cfg->key_encrypted)), cfg->passphrase,
           cfg->known_hosts);
     REQUIRE(r.wait_state(60s));

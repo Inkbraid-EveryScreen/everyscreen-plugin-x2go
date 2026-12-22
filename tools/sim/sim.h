@@ -1,6 +1,6 @@
-// Casement's side of the protocol, for tests and the casement-sim tool:
+// EveryScreen's side of the protocol, for tests and the everyscreen-sim tool:
 // starts a plugin, exchanges messages with it and provides surfaces the way
-// Casement does (a file mapping duplicated into the plugin's process).
+// EveryScreen does (a file mapping duplicated into the plugin's process).
 
 #pragma once
 
@@ -21,12 +21,12 @@
 
 #include <nlohmann/json.hpp>
 
-namespace casement::sim {
+namespace everyscreen::sim {
 
 using json = nlohmann::json;
 using std::chrono::milliseconds;
 
-/// Casement's view of a surface.
+/// EveryScreen's view of a surface.
 class HostSurface {
 public:
     ~HostSurface();
@@ -42,23 +42,23 @@ public:
     std::uint32_t stride = 0;
 
 private:
-    friend class Casement;
+    friend class EveryScreen;
     HostSurface() = default;
     HANDLE mapping_ = nullptr;
     std::uint8_t* view_ = nullptr;
 };
 
-class Casement {
+class EveryScreen {
 public:
     /// Starts `program` with piped standard streams, `env` added to this
     /// process's environment. With `echo_stderr` the plugin's log is copied
     /// to this process's stderr, prefixed with "plugin: ".
-    static std::unique_ptr<Casement> spawn(const std::wstring& program, const std::vector<std::wstring>& args = {},
+    static std::unique_ptr<EveryScreen> spawn(const std::wstring& program, const std::vector<std::wstring>& args = {},
                                            bool echo_stderr = true,
                                            const std::vector<std::pair<std::string, std::string>>& env = {});
-    ~Casement();
-    Casement(const Casement&) = delete;
-    Casement& operator=(const Casement&) = delete;
+    ~EveryScreen();
+    EveryScreen(const EveryScreen&) = delete;
+    EveryScreen& operator=(const EveryScreen&) = delete;
 
     bool send(const json& msg);
     /// The next message from the plugin.
@@ -96,7 +96,7 @@ public:
                                                                  std::uint32_t height, std::uint32_t pad = 0);
 
 private:
-    Casement() = default;
+    EveryScreen() = default;
     void read_stdout();
     void read_stderr(bool echo);
 
@@ -117,4 +117,4 @@ private:
 bool write_ppm(const std::wstring& path, const std::uint8_t* bgrx, std::uint32_t width, std::uint32_t height,
                std::uint32_t stride);
 
-}  // namespace casement::sim
+}  // namespace everyscreen::sim

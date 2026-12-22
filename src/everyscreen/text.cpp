@@ -1,8 +1,8 @@
-#include "casement/text.h"
+#include "everyscreen/text.h"
 
 #include <windows.h>
 
-namespace casement {
+namespace everyscreen {
 
 std::wstring widen(std::string_view utf8) {
     if (utf8.empty()) return {};
@@ -125,4 +125,4 @@ std::string system_message(unsigned long code) {
     return text;
 }
 
-}  // namespace casement
+}  // namespace everyscreen

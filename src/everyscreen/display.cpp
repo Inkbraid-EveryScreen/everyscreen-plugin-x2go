@@ -1,12 +1,12 @@
-#include "casement/display.h"
+#include "everyscreen/display.h"
 
 #include <algorithm>
 #include <cstring>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
-namespace casement {
+namespace everyscreen {
 
 std::unique_ptr<Surface> Surface::open(std::uint32_t id, std::uint64_t handle, std::uint32_t width,
                                        std::uint32_t height, std::uint32_t stride, std::uint64_t size) {
@@ -130,4 +130,4 @@ void Display::flush() {
     out_.send(json{{"type", "frame"}, {"surface", surface_->id}, {"rects", whole ? json::array() : sent}});
 }
 
-}  // namespace casement
+}  // namespace everyscreen

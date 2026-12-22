@@ -1,10 +1,10 @@
-#include "casement/address.h"
+#include "everyscreen/address.h"
 
 #include <algorithm>
 #include <cctype>
 #include <format>
 
-namespace casement {
+namespace everyscreen {
 
 namespace {
 
@@ -170,4 +170,4 @@ std::optional<Address> parse_address(std::string_view text, std::string& error) 
     return a;
 }
 
-}  // namespace casement
+}  // namespace everyscreen

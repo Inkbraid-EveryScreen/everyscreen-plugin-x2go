@@ -5,7 +5,7 @@
 
 #include <format>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 
 namespace x2go {
 
@@ -43,7 +43,7 @@ WicDecoder::WicDecoder(std::string& error) : impl_(std::make_unique<Impl>()) {
                           reinterpret_cast<void**>(&impl_->factory));
     if (FAILED(hr)) {
         impl_->factory = nullptr;
-        error = std::format("Windows Imaging Component unavailable: {}", casement::system_message(static_cast<unsigned long>(hr)));
+        error = std::format("Windows Imaging Component unavailable: {}", everyscreen::system_message(static_cast<unsigned long>(hr)));
     }
 }
 

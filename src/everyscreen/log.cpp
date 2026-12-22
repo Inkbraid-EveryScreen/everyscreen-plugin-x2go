@@ -1,4 +1,4 @@
-#include "casement/log.h"
+#include "everyscreen/log.h"
 
 #include <windows.h>
 
@@ -6,7 +6,7 @@
 #include <cctype>
 #include <mutex>
 
-namespace casement::log {
+namespace everyscreen::log {
 
 namespace {
 
@@ -50,4 +50,4 @@ void write(Level level, std::string_view text) {
     WriteFile(err, line.data(), static_cast<DWORD>(line.size()), &written, nullptr);
 }
 
-}  // namespace casement::log
+}  // namespace everyscreen::log

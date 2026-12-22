@@ -1,4 +1,4 @@
-#include "casement/protocol.h"
+#include "everyscreen/protocol.h"
 
 #include <fcntl.h>
 #include <io.h>
@@ -8,10 +8,10 @@
 #include <cstdlib>
 #include <format>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
-namespace casement {
+namespace everyscreen {
 
 std::string_view to_string(State state) {
     switch (state) {
@@ -25,7 +25,7 @@ std::string_view to_string(State state) {
 
 void Output::send(const json& msg) {
     if (!try_send(msg)) {
-        log::error("can't write to Casement; exiting");
+        log::error("can't write to EveryScreen; exiting");
         ExitProcess(3);
     }
 }
@@ -107,7 +107,7 @@ std::optional<json> read_message(HANDLE in) {
         std::string error;
         auto body = read_frame(in, &error);
         if (!body) {
-            if (!error.empty()) log::error("can't read from Casement: {}", error);
+            if (!error.empty()) log::error("can't read from EveryScreen: {}", error);
             return std::nullopt;
         }
         json msg = json::parse(*body, nullptr, false);
@@ -192,4 +192,4 @@ bool get_bool(const json& msg, const char* key, bool fallback) {
     return it != msg.end() && it->is_boolean() ? it->get<bool>() : fallback;
 }
 
-}  // namespace casement
+}  // namespace everyscreen

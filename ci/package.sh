@@ -3,7 +3,7 @@
 #
 #   ci/package.sh <build dir> <vcpkg triplet dir> <output dir>
 #
-# <output dir>/x2go/ gets the exe, the files Casement reads and the licence
+# <output dir>/x2go/ gets the exe, the files EveryScreen reads and the licence
 # of every library built into the exe. The vcpkg triplet dir (for example
 # build/vcpkg_installed/x64-windows-static) has the licences of the
 # libraries vcpkg built: libssh2, OpenSSL and zlib.
@@ -21,7 +21,7 @@ dest="$out/x2go"
 
 rm -rf "$dest"
 mkdir -p "$dest/licenses"
-cp "$build/casement-x2go.exe" "$dest/"
+cp "$build/everyscreen-x2go.exe" "$dest/"
 for f in plugin.json icon.png LICENSE README.md CHANGELOG.md; do cp "$root/$f" "$dest/"; done
 
 # json.hpp also contains code by other authors under the same MIT terms;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+- Casement is now Inkbraid EveryScreen, and everything named after it is
+  renamed: the repository (`everyscreen-plugin-x2go`), the
+  program (`everyscreen-x2go.exe`), the release files, the environment
+  variables (`EVERYSCREEN_…`) and the manifest's format
+  (`everyscreen-plugin`). The plugin goes into
+  `%LOCALAPPDATA%\EveryScreen\plugins\`; Casement doesn't load it.
+
 ## 0.1.1 (2026-11-29)
 
 - The release zip carries the licences of the libraries built into the

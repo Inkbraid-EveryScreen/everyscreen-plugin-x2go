@@ -11,13 +11,13 @@
 #include <string_view>
 #include <vector>
 
-#include "casement/display.h"
-#include "casement/protocol.h"
+#include "everyscreen/display.h"
+#include "everyscreen/protocol.h"
 
-namespace casement {
+namespace everyscreen {
 
 struct Info {
-    /// Upper-case name for the log level variable: CASEMENT_<log_name>_LOG.
+    /// Upper-case name for the log level variable: EVERYSCREEN_<log_name>_LOG.
     std::string log_name;
     std::string name;
     std::string version;
@@ -38,7 +38,7 @@ struct Connect {
     json message;
 };
 
-/// Everything a session needs to talk to Casement.
+/// Everything a session needs to talk to EveryScreen.
 class Host {
 public:
     explicit Host(HANDLE out, std::size_t max_rects = 16) : out_(out), display_(out_, max_rects) {}
@@ -62,11 +62,11 @@ private:
 class Session {
 public:
     virtual ~Session() = default;
-    /// Input from Casement: key, pointer, wheel, clipboard, resize, mute
+    /// Input from EveryScreen: key, pointer, wheel, clipboard, resize, mute
     /// and anything newer. Must not block for long.
     virtual void input(const json& msg) = 0;
-    /// Casement sent `disconnect` or closed stdin: close the connection.
-    /// Casement ends the process two seconds later, so keep this short.
+    /// EveryScreen sent `disconnect` or closed stdin: close the connection.
+    /// EveryScreen ends the process two seconds later, so keep this short.
     virtual void disconnect() = 0;
 };
 
@@ -76,4 +76,4 @@ using StartSession = std::function<std::unique_ptr<Session>(Host& host, const Co
 /// Returns the exit code.
 int run(const Info& info, const StartSession& start, std::size_t max_rects = 16);
 
-}  // namespace casement
+}  // namespace everyscreen

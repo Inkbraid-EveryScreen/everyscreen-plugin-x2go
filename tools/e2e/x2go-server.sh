@@ -12,7 +12,7 @@
 #
 # Settings (environment):
 #   X2GO_E2E_DIR        work folder: keys, known_hosts, sshd (default
-#                       /tmp/casement-x2go-e2e)
+#                       /tmp/everyscreen-x2go-e2e)
 #   X2GO_E2E_PORT       sshd port (default 2322)
 #   X2GO_E2E_USER       test user (default x2gotest)
 #   X2GO_E2E_PASSWORD   its password (default: a throwaway test password)
@@ -24,7 +24,7 @@
 # /usr/lib/x2go/x2gogetrandomport, whose original is kept as .dist.
 set -euo pipefail
 
-WORK=${X2GO_E2E_DIR:-/tmp/casement-x2go-e2e}
+WORK=${X2GO_E2E_DIR:-/tmp/everyscreen-x2go-e2e}
 SSH_PORT=${X2GO_E2E_PORT:-2322}
 TEST_USER=${X2GO_E2E_USER:-x2gotest}
 TEST_PASS=${X2GO_E2E_PASSWORD:-x2go-e2e-Pw-2322}
@@ -74,11 +74,11 @@ ensure_packages() {
 pin_agent_ports() {
     [ -n "$PORT_BASE" ] || return 0
     local f=/usr/lib/x2go/x2gogetrandomport
-    if ! grep -q "casement-x2go-test $PORT_BASE" "$f"; then
+    if ! grep -q "everyscreen-x2go-test $PORT_BASE" "$f"; then
         [ -f "$f.dist" ] || cp -p "$f" "$f.dist"
         cat >"$f" <<EOF
 #!/bin/bash
-# casement-x2go-test $PORT_BASE: start port pinned for the end-to-end tests
+# everyscreen-x2go-test $PORT_BASE: start port pinned for the end-to-end tests
 # (original in x2gogetrandomport.dist).
 printf '%d\n' $PORT_BASE
 EOF

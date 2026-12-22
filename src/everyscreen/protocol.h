@@ -1,4 +1,4 @@
-// Casement plugin protocol (docs/plugin-protocol.md): each message is a
+// EveryScreen plugin protocol (docs/plugin-protocol.md): each message is a
 // 4-byte little-endian length followed by that many bytes of UTF-8 JSON, one
 // object with a "type" member. Unknown types and members are ignored.
 
@@ -16,7 +16,7 @@
 
 #include <nlohmann/json.hpp>
 
-namespace casement {
+namespace everyscreen {
 
 using json = nlohmann::json;
 
@@ -33,7 +33,7 @@ class Output {
 public:
     explicit Output(HANDLE handle) : handle_(handle) {}
 
-    /// Sends one message. If Casement has gone away there is nobody left to
+    /// Sends one message. If EveryScreen has gone away there is nobody left to
     /// talk to, so a broken pipe ends the process.
     void send(const json& msg);
 
@@ -78,4 +78,4 @@ std::string get_string(const json& msg, const char* key);
 /// A member as a boolean, or `fallback`.
 bool get_bool(const json& msg, const char* key, bool fallback = false);
 
-}  // namespace casement
+}  // namespace everyscreen

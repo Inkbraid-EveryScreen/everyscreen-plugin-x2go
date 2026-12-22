@@ -7,7 +7,7 @@
 #include <cctype>
 #include <format>
 
-#include "casement/text.h"
+#include "everyscreen/text.h"
 
 namespace x2go::hostkeys {
 
@@ -45,8 +45,8 @@ bool hashed_matches(std::string_view field, std::string_view name) {
     field.remove_prefix(3);
     auto bar = field.find('|');
     if (bar == std::string_view::npos) return false;
-    auto salt = casement::base64_decode(field.substr(0, bar));
-    auto hash = casement::base64_decode(field.substr(bar + 1));
+    auto salt = everyscreen::base64_decode(field.substr(0, bar));
+    auto hash = everyscreen::base64_decode(field.substr(bar + 1));
     if (!salt || !hash || hash->size() != 20) return false;
     unsigned char out[EVP_MAX_MD_SIZE];
     unsigned int n = 0;
@@ -114,7 +114,7 @@ std::string sha256_fingerprint(std::span<const std::uint8_t> blob) {
     unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int n = 0;
     if (!EVP_Digest(blob.data(), blob.size(), digest, &n, EVP_sha256(), nullptr)) return {};
-    std::string b64 = casement::base64_encode(std::span<const std::uint8_t>(digest, n));
+    std::string b64 = everyscreen::base64_encode(std::span<const std::uint8_t>(digest, n));
     while (!b64.empty() && b64.back() == '=') b64.pop_back();
     return "SHA256:" + b64;
 }
@@ -147,7 +147,7 @@ Check check(std::string_view content, std::string_view host, std::uint16_t port,
     bool known = false, changed = false, revoked = false;
     int known_line = 0, changed_line = 0, revoked_line = 0;
     each_entry(content, host, port, [&](const Line& line, int number) {
-        auto key = casement::base64_decode(line.key);
+        auto key = everyscreen::base64_decode(line.key);
         if (!key) return;
         const bool same = key->size() == blob.size() && std::equal(key->begin(), key->end(), blob.begin());
         if (line.marker == "@revoked") {
@@ -186,7 +186,7 @@ std::vector<std::string> known_types(std::string_view content, std::string_view 
     std::vector<std::string> types;
     each_entry(content, host, port, [&](const Line& line, int) {
         if (!line.marker.empty()) return;
-        auto key = casement::base64_decode(line.key);
+        auto key = everyscreen::base64_decode(line.key);
         if (!key) return;
         std::string t = blob_type(*key);
         if (!t.empty() && std::find(types.begin(), types.end(), t) == types.end()) types.push_back(t);

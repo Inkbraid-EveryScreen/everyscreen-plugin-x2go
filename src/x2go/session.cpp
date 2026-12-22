@@ -19,8 +19,8 @@
 #include <variant>
 #include <vector>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 #include "x2go/clipboard.h"
 #include "x2go/cursor.h"
 #include "x2go/frames.h"
@@ -36,9 +36,9 @@ namespace x2go {
 
 namespace {
 
-namespace log = casement::log;
-using casement::json;
-using casement::State;
+namespace log = everyscreen::log;
+using everyscreen::json;
+using everyscreen::State;
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
 
@@ -55,7 +55,7 @@ constexpr auto barrier_timeout = 1s;
 
 /// A test-only override: read this known_hosts file instead of the
 /// user's and the system's.
-constexpr wchar_t known_hosts_variable[] = L"CASEMENT_X2GO_KNOWN_HOSTS";
+constexpr wchar_t known_hosts_variable[] = L"EVERYSCREEN_X2GO_KNOWN_HOSTS";
 
 std::pair<std::uint32_t, std::uint32_t> clamp_size(std::int64_t w, std::int64_t h) {
     return {static_cast<std::uint32_t>(std::clamp<std::int64_t>(w, 320, 8192)),
@@ -72,7 +72,7 @@ std::wstring environment(const wchar_t* name) {
 }
 
 std::wstring expand_path(const std::string& path) {
-    std::wstring w = casement::widen(path);
+    std::wstring w = everyscreen::widen(path);
     if (w.starts_with(L"~\\") || w.starts_with(L"~/") || w == L"~") w = environment(L"USERPROFILE") + w.substr(1);
     DWORD n = ExpandEnvironmentStringsW(w.c_str(), nullptr, 0);
     if (n == 0) return w;
@@ -103,7 +103,7 @@ std::string windows_user() {
     wchar_t name[UNLEN + 1];
     DWORD n = UNLEN + 1;
     if (!GetUserNameW(name, &n) || n == 0) return {};
-    return casement::narrow(std::wstring_view(name, n - 1));
+    return everyscreen::narrow(std::wstring_view(name, n - 1));
 }
 
 std::string random_marker() {
@@ -151,9 +151,9 @@ struct overloaded : F... {
 template <class... F>
 overloaded(F...) -> overloaded<F...>;
 
-class X2GoSession final : public casement::Session {
+class X2GoSession final : public everyscreen::Session {
 public:
-    X2GoSession(casement::Host& host, Options options, std::string password)
+    X2GoSession(everyscreen::Host& host, Options options, std::string password)
         : host_(host),
           options_(std::move(options)),
           password_(std::move(password)),
@@ -211,7 +211,7 @@ private:
     [[noreturn]] void ended(ssh::Connection& c, const Target& t, bool srv_disconnect);
     std::pair<std::uint32_t, std::uint32_t> wanted_size();
 
-    casement::Host& host_;
+    everyscreen::Host& host_;
     Options options_;
     std::string password_;
     std::string layout_;
@@ -240,7 +240,7 @@ std::pair<std::uint32_t, std::uint32_t> X2GoSession::wanted_size() {
 }
 
 void X2GoSession::input(const json& msg) {
-    const std::string type = casement::get_string(msg, "type");
+    const std::string type = everyscreen::get_string(msg, "type");
     if (type == "key" || type == "pointer" || type == "wheel") {
         std::lock_guard k(keys_lock_);
         {
@@ -249,26 +249,26 @@ void X2GoSession::input(const json& msg) {
         }
         std::vector<keys::Action> acts;
         if (type == "key") {
-            acts = keyboard_.key(static_cast<std::uint32_t>(casement::get_int(msg, "scancode")),
-                                 casement::get_bool(msg, "down"), Clock::now());
+            acts = keyboard_.key(static_cast<std::uint32_t>(everyscreen::get_int(msg, "scancode")),
+                                 everyscreen::get_bool(msg, "down"), Clock::now());
         } else if (type == "pointer") {
-            acts = keyboard_.pointer(static_cast<std::int32_t>(casement::get_int(msg, "x")),
-                                     static_cast<std::int32_t>(casement::get_int(msg, "y")),
-                                     static_cast<std::uint32_t>(casement::get_int(msg, "buttons")));
+            acts = keyboard_.pointer(static_cast<std::int32_t>(everyscreen::get_int(msg, "x")),
+                                     static_cast<std::int32_t>(everyscreen::get_int(msg, "y")),
+                                     static_cast<std::uint32_t>(everyscreen::get_int(msg, "buttons")));
         } else {
-            acts = keyboard_.wheel(static_cast<std::int32_t>(std::clamp<std::int64_t>(casement::get_int(msg, "delta"), -100, 100)));
+            acts = keyboard_.wheel(static_cast<std::int32_t>(std::clamp<std::int64_t>(everyscreen::get_int(msg, "delta"), -100, 100)));
         }
         if (acts.empty()) return;
         std::lock_guard g(lock_);
         actions_.insert(actions_.end(), acts.begin(), acts.end());
     } else if (type == "resize") {
-        const std::int64_t w = casement::get_int(msg, "width"), h = casement::get_int(msg, "height");
+        const std::int64_t w = everyscreen::get_int(msg, "width"), h = everyscreen::get_int(msg, "height");
         if (w <= 0 || h <= 0) return;
         std::lock_guard g(lock_);
         wanted_ = clamp_size(w, h);
         resize_at_ = Clock::now() + resize_delay;
     } else if (type == "clipboard") {
-        std::string text = casement::get_string(msg, "text");
+        std::string text = everyscreen::get_string(msg, "text");
         if (text.size() > max_clipboard) return;
         std::lock_guard g(lock_);
         clipboard_out_ = std::move(text);
@@ -285,7 +285,7 @@ void X2GoSession::disconnect() {
     }
     cancel_ = true;
     SetEvent(wake_);
-    // Casement ends the process two seconds after `disconnect`; the session
+    // EveryScreen ends the process two seconds after `disconnect`; the session
     // gets suspended or terminated in that time if it can.
     if (WaitForSingleObject(done_, 1800) != WAIT_OBJECT_0) {
         log::warn("closing took too long; leaving");
@@ -382,7 +382,7 @@ std::unique_ptr<ssh::Connection> X2GoSession::verify_host_key(std::unique_ptr<ss
     std::vector<std::string> other_types;
     for (const auto& f : known_hosts_files()) {
         auto check = hostkeys::check(f.content, options_.host, options_.port, blob);
-        const std::string where = std::format("{}, line {}", casement::narrow(f.path), check.line);
+        const std::string where = std::format("{}, line {}", everyscreen::narrow(f.path), check.line);
         switch (check.verdict) {
             case hostkeys::Verdict::known:
                 log::info("host key {} {} found in {}", type, fp, where);
@@ -437,7 +437,7 @@ void X2GoSession::sign_in(ssh::Connection& c) {
         if (budget <= 0) return false;
         auto r = c.auth_key(user, content, {}, detail);
         if (r == ssh::Connection::Auth::unreadable && !password_.empty()) {
-            // Encrypted: Casement's password may be its passphrase.
+            // Encrypted: EveryScreen's password may be its passphrase.
             r = c.auth_key(user, content, password_, detail);
             if (r == ssh::Connection::Auth::unreadable) log::info("the password isn't the passphrase of {}", label);
         }
@@ -485,7 +485,7 @@ void X2GoSession::sign_in(ssh::Connection& c) {
             if (home.empty() || budget <= 0) break;
             const std::wstring path = home + L"\\.ssh\\" + name;
             if (auto content = read_file(path))
-                if (try_key(*content, casement::narrow(path))) return;
+                if (try_key(*content, everyscreen::narrow(path))) return;
         }
     }
 
@@ -512,7 +512,7 @@ void X2GoSession::sign_in(ssh::Connection& c) {
     std::string extra;
     for (const auto& n : notes) extra += " " + n;
     if (!prompts.empty())
-        finish(State::failed, std::format("The server also asked “{}”, which Casement can't answer yet (two-factor "
+        finish(State::failed, std::format("The server also asked “{}”, which EveryScreen can't answer yet (two-factor "
                                           "sign-in). Use a key instead.{}",
                                           first_line(prompts.front()), extra));
     if (!by_password && !by_keyboard)
@@ -666,9 +666,9 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
     bool barrier = false;
     auto barrier_deadline = now;
     std::deque<keys::Action> held;
-    std::optional<std::string> from_casement;  // last clipboard text sent to the server
-    std::optional<std::string> from_server;    // last clipboard text sent to Casement
-    // The cursor Casement shows: a serial, or none_shown / default_shown.
+    std::optional<std::string> from_everyscreen;  // last clipboard text sent to the server
+    std::optional<std::string> from_server;    // last clipboard text sent to EveryScreen
+    // The cursor EveryScreen shows: a serial, or none_shown / default_shown.
     constexpr std::uint64_t none_shown = ~std::uint64_t{0}, default_shown = none_shown - 1;
     std::uint64_t shown_cursor = none_shown;
     Clock::time_point last_rebuild{};
@@ -769,13 +769,13 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
                                 if (!cur.data.empty())
                                     log::debug("cursor {} ({}x{}, {} bytes) not understood", cur.serial, cur.width,
                                                cur.height, cur.data.size());
-                                if (shown_cursor != default_shown) host_.send(casement::default_cursor_message());
+                                if (shown_cursor != default_shown) host_.send(everyscreen::default_cursor_message());
                                 shown_cursor = default_shown;
                                 return;
                             }
                             if (shown_cursor == cur.serial) return;
                             shown_cursor = cur.serial;
-                            host_.send(casement::cursor_message(img->width, img->height, img->hot_x, img->hot_y,
+                            host_.send(everyscreen::cursor_message(img->width, img->height, img->hot_x, img->hot_y,
                                                                 img->rgba));
                         },
                         [&](kdrive::SelectionChunk& s) {
@@ -790,11 +790,11 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
                             if (!done || done->selection != kdrive::sel_clipboard) return;
                             auto text = selection_text(done->format, done->data);
                             if (!text) return;
-                            // The server repeating what Casement gave it isn't news.
-                            if (*text == from_casement) return;
+                            // The server repeating what EveryScreen gave it isn't news.
+                            if (*text == from_everyscreen) return;
                             from_server = *text;
-                            from_casement.reset();
-                            host_.send(casement::clipboard_message(*text));
+                            from_everyscreen.reset();
+                            host_.send(everyscreen::clipboard_message(*text));
                         },
                         [&](kdrive::Deleted& d) { frames.erase(d.crcs); },
                         [&](kdrive::DeletedCursors& d) {
@@ -813,12 +813,12 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
                             log::info("connected to session {} (server feature version {}), {}x{}", t.session_id,
                                       v.version, geometry.first, geometry.second);
                             if (v.version < 7) log::warn("this server is older than the plugin expects");
-                            host_.send(casement::state_message(State::connected));
+                            host_.send(everyscreen::state_message(State::connected));
                         },
                         [&](kdrive::DemandClientSelection& d) {
-                            if (d.selection == kdrive::sel_clipboard && from_casement) {
-                                auto bytes = std::span(reinterpret_cast<const std::uint8_t*>(from_casement->data()),
-                                                       from_casement->size());
+                            if (d.selection == kdrive::sel_clipboard && from_everyscreen) {
+                                auto bytes = std::span(reinterpret_cast<const std::uint8_t*>(from_everyscreen->data()),
+                                                       from_everyscreen->size());
                                 append(selection_events(bytes, kdrive::sel_clipboard, kdrive::fmt_utf8));
                             }
                         },
@@ -902,9 +902,9 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
                 log::debug("barrier timed out");
                 release_held();
             }
-            // Casement repeating what the server gave it isn't news either.
+            // EveryScreen repeating what the server gave it isn't news either.
             if (clip && !clip->empty() && clip != from_server) {
-                from_casement = *clip;
+                from_everyscreen = *clip;
                 from_server.reset();
                 auto bytes = std::span(reinterpret_cast<const std::uint8_t*>(clip->data()), clip->size());
                 append(selection_events(bytes, kdrive::sel_clipboard, kdrive::fmt_utf8));
@@ -936,7 +936,7 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
             out_pos = 0;
         }
 
-        // Sleep until the socket, Casement or a timer needs attention.
+        // Sleep until the socket, EveryScreen or a timer needs attention.
         auto next = now + 250ms;
         if (running) {
             next = std::min(next, next_keepalive);
@@ -964,7 +964,7 @@ void X2GoSession::stream(ssh::Connection& c, LIBSSH2_CHANNEL* ch, const Target& 
 
 }  // namespace
 
-std::unique_ptr<casement::Session> start_session(casement::Host& host, const casement::Connect& connect) {
+std::unique_ptr<everyscreen::Session> start_session(everyscreen::Host& host, const everyscreen::Connect& connect) {
     std::string error;
     auto options = parse_options(connect.address, connect.username, error);
     if (!options) host.finish(State::failed, error);

@@ -1,6 +1,6 @@
-// Logging to stderr, which Casement copies into its log, one line per
+// Logging to stderr, which EveryScreen copies into its log, one line per
 // message. The level comes from an environment variable named after the
-// plugin (for example CASEMENT_MESHCENTRAL_LOG=debug); the default is info.
+// plugin (for example EVERYSCREEN_MESHCENTRAL_LOG=debug); the default is info.
 
 #pragma once
 
@@ -9,7 +9,7 @@
 #include <string_view>
 #include <utility>
 
-namespace casement::log {
+namespace everyscreen::log {
 
 enum class Level { error, warn, info, debug, trace };
 
@@ -42,4 +42,4 @@ void trace(std::format_string<Args...> f, Args&&... args) {
     if (enabled(Level::trace)) write(Level::trace, std::format(f, std::forward<Args>(args)...));
 }
 
-}  // namespace casement::log
+}  // namespace everyscreen::log

@@ -51,7 +51,7 @@ private:
     std::vector<std::uint8_t> data_;
 };
 
-/// Clipboard text for Casement from selection data: UTF-8 as it comes
+/// Clipboard text for EveryScreen from selection data: UTF-8 as it comes
 /// (format UTF_STRING), Latin-1 converted (STRING), trailing NULs dropped.
 /// Nothing for images or data that isn't text.
 std::optional<std::string> selection_text(std::uint32_t format, std::span<const std::uint8_t> data);

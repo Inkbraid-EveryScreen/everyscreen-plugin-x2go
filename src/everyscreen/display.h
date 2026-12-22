@@ -1,9 +1,9 @@
-// The remote picture and its way into Casement's surfaces.
+// The remote picture and its way into EveryScreen's surfaces.
 //
 // Sessions draw into a private BGRX back buffer and mark what changed. The
 // display copies the changed rectangles into the current surface and sends
 // `frame` whenever no frame is in flight, so drawing never waits for
-// Casement and Casement always gets the latest picture.
+// EveryScreen and EveryScreen always gets the latest picture.
 
 #pragma once
 
@@ -16,11 +16,11 @@
 #include <string>
 #include <vector>
 
-#include "casement/protocol.h"
+#include "everyscreen/protocol.h"
 
-namespace casement {
+namespace everyscreen {
 
-/// A surface Casement shared with the plugin: a file mapping of BGRX
+/// A surface EveryScreen shared with the plugin: a file mapping of BGRX
 /// pixels, `stride` bytes per row.
 class Surface {
 public:
@@ -51,7 +51,7 @@ public:
     std::uint32_t width() const { return width_; }
     std::uint32_t height() const { return height_; }
 
-    /// Sets the remote screen's size, asking Casement for a matching
+    /// Sets the remote screen's size, asking EveryScreen for a matching
     /// surface when it changes. The back buffer is cleared to black.
     void set_size(std::uint32_t width, std::uint32_t height);
 
@@ -100,4 +100,4 @@ private:
     Display& display_;
 };
 
-}  // namespace casement
+}  // namespace everyscreen

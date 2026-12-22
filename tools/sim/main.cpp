@@ -1,7 +1,7 @@
-// casement-sim: drives a plugin the way Casement does, for trying addresses
+// everyscreen-sim: drives a plugin the way EveryScreen does, for trying addresses
 // by hand.
 //
-//   casement-sim <plugin.exe> <address> [--user U] [--password P] [--seconds S]
+//   everyscreen-sim <plugin.exe> <address> [--user U] [--password P] [--seconds S]
 //       [--out DIR] [--clipboard TEXT] [--click X,Y] [--type 0x1E,0x30] [--protocol N]
 //
 // It answers every surface_request, acknowledges every frame, prints the
@@ -15,7 +15,7 @@
 
 #include "sim.h"
 
-using namespace casement::sim;
+using namespace everyscreen::sim;
 using namespace std::chrono;
 
 namespace {
@@ -37,7 +37,7 @@ std::string summary(const json& m) {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: casement-sim <plugin.exe> <address> [options]\n");
+        std::fprintf(stderr, "usage: everyscreen-sim <plugin.exe> <address> [options]\n");
         return 2;
     }
     std::wstring program = widen(argv[1]);
@@ -79,7 +79,7 @@ int main(int argc, char** argv) {
         }
     }
 
-    auto c = Casement::spawn(program, {}, true);
+    auto c = EveryScreen::spawn(program, {}, true);
     if (!c) return 1;
     auto hello = c->hello(protocol);
     if (!hello) {

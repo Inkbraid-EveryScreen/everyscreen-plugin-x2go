@@ -1,10 +1,10 @@
-#include "casement/plugin.h"
+#include "everyscreen/plugin.h"
 
 #include <algorithm>
 
-#include "casement/log.h"
+#include "everyscreen/log.h"
 
-namespace casement {
+namespace everyscreen {
 
 void Host::finish(State state, std::string_view text) {
     if (state == State::failed) log::error("failed: {}", text);
@@ -16,7 +16,7 @@ void Host::finish(State state, std::string_view text) {
 int run(const Info& info, const StartSession& start, std::size_t max_rects) {
     HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
     HANDLE out = take_protocol_output();
-    log::init(("CASEMENT_" + info.log_name + "_LOG").c_str());
+    log::init(("EVERYSCREEN_" + info.log_name + "_LOG").c_str());
     Host host(out, max_rects);
 
     // Start: hello, then connect.
@@ -29,13 +29,13 @@ int run(const Info& info, const StartSession& start, std::size_t max_rects) {
         if (type == "hello") {
             int offered = static_cast<int>(get_int(*msg, "protocol", 1));
             std::string app = get_string(*msg, "app");
-            // The highest version both speak; if Casement's is too old, ours,
-            // so Casement can say which side needs an update.
+            // The highest version both speak; if EveryScreen's is too old, ours,
+            // so EveryScreen can say which side needs an update.
             protocol = offered >= info.min_protocol ? std::min(offered, info.max_protocol) : info.max_protocol;
-            log::info("{} offers protocol {}; {} {} speaks {}", app.empty() ? "Casement" : app, offered,
+            log::info("{} offers protocol {}; {} {} speaks {}", app.empty() ? "EveryScreen" : app, offered,
                       info.name, info.version, protocol);
             host.send(hello_message(protocol, info.name, info.version, info.capabilities));
-            if (offered < info.min_protocol) log::error("Casement is too old for this plugin");
+            if (offered < info.min_protocol) log::error("EveryScreen is too old for this plugin");
         } else if (type == "connect") {
             connect = std::move(msg);
         } else if (type == "disconnect") {
@@ -74,4 +74,4 @@ int run(const Info& info, const StartSession& start, std::size_t max_rects) {
     }
 }
 
-}  // namespace casement
+}  // namespace everyscreen

@@ -207,7 +207,7 @@ TEST(sends_pause_as_one_key) {
     CHECK_EQ(t.key(0x45, true), std::string("P77/0 B"));
 }
 
-TEST(repeats_held_keys_unless_casement_does) {
+TEST(repeats_held_keys_unless_everyscreen_does) {
     Typist t;
     t.key(0x1E, true);
     CHECK(!t.kb.tick(t.now + 100ms).size());
@@ -225,11 +225,11 @@ TEST(repeats_held_keys_unless_casement_does) {
     CHECK(!t.kb.next_tick());
     t.key(0x1E, false);
 
-    // Casement's own repeats switch this off.
+    // EveryScreen's own repeats switch this off.
     Typist c;
     c.key(0x1E, true);
     CHECK_EQ(c.key(0x1E, true), std::string("P38/0"));
-    CHECK(c.kb.casement_repeats());
+    CHECK(c.kb.everyscreen_repeats());
     CHECK(!c.kb.next_tick());
     c.key(0x1E, false);
     c.key(0x30, true);

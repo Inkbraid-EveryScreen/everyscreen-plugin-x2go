@@ -2,8 +2,8 @@
 
 #include <format>
 
-#include "casement/address.h"
-#include "casement/text.h"
+#include "everyscreen/address.h"
+#include "everyscreen/text.h"
 #include "x2go/keyboard.h"
 #include "x2go/server.h"
 
@@ -17,16 +17,16 @@ std::optional<std::string> normalize_fingerprint(std::string_view text) {
     if (text.size() != 43) return std::nullopt;
     std::string padded(text);
     padded += '=';
-    auto raw = casement::base64_decode(padded);
+    auto raw = everyscreen::base64_decode(padded);
     if (!raw || raw->size() != 32) return std::nullopt;
     // Re-encoded, so URL-safe base64 ends up in the usual alphabet.
-    std::string canonical = casement::base64_encode(*raw);
+    std::string canonical = everyscreen::base64_encode(*raw);
     while (!canonical.empty() && canonical.back() == '=') canonical.pop_back();
     return "SHA256:" + canonical;
 }
 
 std::optional<Options> parse_options(std::string_view address, std::string_view username, std::string& error) {
-    auto a = casement::parse_address(address, error);
+    auto a = everyscreen::parse_address(address, error);
     if (!a) return std::nullopt;
     if (a->scheme != "x2go") {
         error = std::format("“{}” isn't an X2Go address.", address);

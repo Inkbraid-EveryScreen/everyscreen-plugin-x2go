@@ -1,8 +1,8 @@
-# X2Go support for Casement
+# X2Go support for EveryScreen
 
-A protocol plugin for Casement that opens desktop sessions on X2Go servers.
+A protocol plugin for EveryScreen that opens desktop sessions on X2Go servers.
 It signs in over SSH, starts or resumes a session that uses X2Go's KDrive
-graphical backend, and shows that session's screen in a Casement tab, with
+graphical backend, and shows that session's screen in an EveryScreen tab, with
 keyboard, mouse and clipboard, all through the same SSH connection.
 
 This is an independent project. It is not made or endorsed by the X2Go
@@ -12,8 +12,8 @@ project; "X2Go" names the software it works with.
 
 | | |
 |---|---|
-| Casement plugin protocol v1: start, states, surfaces and frame flow control, input, cursor, clipboard, resize | done |
-| SSH sign-in: key file (passphrase from Casement's password), Pageant and the Windows OpenSSH agent, default keys, password, keyboard-interactive | done |
+| EveryScreen plugin protocol v1: start, states, surfaces and frame flow control, input, cursor, clipboard, resize | done |
+| SSH sign-in: key file (passphrase from EveryScreen's password), Pageant and the Windows OpenSSH agent, default keys, password, keyboard-interactive | done |
 | Host keys: `known_hosts` (read only, hashed names, `[host]:port`), pinned SHA256 fingerprints | done |
 | KDrive desktop sessions: start, resume the newest suspended one, suspend or end on close | done |
 | Picture: JPEG and PNG frames, the frame cache, recovery from cache misses | done |
@@ -30,19 +30,19 @@ See [CHANGELOG.md](CHANGELOG.md).
 ## Installing
 
 Download the zip for the latest release from this repository's
-[Releases](https://github.com/Inkbraid-Casement/casement-plugin-x2go/releases) and
-unpack it so that you get
+[Releases](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-x2go/releases)
+and unpack it so that you get
 
 ```
-%LOCALAPPDATA%\Casement\plugins\
+%LOCALAPPDATA%\EveryScreen\plugins\
     x2go\
         plugin.json
         icon.png
-        casement-x2go.exe
+        everyscreen-x2go.exe
         licenses\
 ```
 
-then restart Casement. Each release also carries the matching source code
+then restart EveryScreen. Each release also carries the matching source code
 (the tag and GitHub's source archives).
 
 ## Connections
@@ -71,7 +71,7 @@ x2go://ann@10.0.0.5:2222?command=%2Fusr%2Fbin%2Fxterm&layout=de&close=terminate
 x2go://ann@build.example.com?new&hostkey=SHA256:Bx%2FoMqjQz9twH07lwPyoDE0AznE98f8ZxuKi6fC8Z5w
 ```
 
-The password comes from Casement, saved or typed when the plugin reports
+The password comes from EveryScreen, saved or typed when the plugin reports
 that one is needed; the plugin doesn't store it. It is used for password and
 keyboard-interactive sign-in, and as the passphrase of a protected key.
 
@@ -86,24 +86,24 @@ keyboard-interactive sign-in, and as the passphrase of a protected key.
    shell as x2goclient does it: unless `new` is set, `x2golistsessions` and, for
    the newest suspended KDrive session (type `K`) with the same desktop,
    `x2goresume-session`; otherwise `x2gostartagent … K <desktop> …` for a
-   new session, at the tab's size if Casement has sent it by then.
+   new session, at the tab's size if EveryScreen has sent it by then.
 3. **The picture.** A direct-tcpip channel on the same connection to
    `localhost:<graphics port>` on the server, where `x2gokdrive` waits. The
    plugin sends the session cookie and speaks the KDrive protocol: frames
    (JPEG and PNG, with the server's frame cache), cursor shapes, clipboard,
    keepalives. For a new session, `x2goruncommand` then starts the desktop.
-   Images are decoded with the Windows Imaging Component into Casement's
+   Images are decoded with the Windows Imaging Component into EveryScreen's
    surface.
-4. **Input.** Casement's set-1 scancodes become X keycodes, which the server
+4. **Input.** EveryScreen's set-1 scancodes become X keycodes, which the server
    turns into characters with the session's own XKB layout, so dead keys and
    AltGr work as on the server. Pointer, buttons and wheel go straight
-   through. A `resize` from Casement becomes a new screen size 0.4 seconds
+   through. A `resize` from EveryScreen becomes a new screen size 0.4 seconds
    after the last one, so that dragging the window's edge doesn't resize the
    session at every step.
 5. **Closing.** Closing the tab runs `x2gosuspend-session` (or, with
    `close=terminate`, `x2goterminate-session`), then disconnects.
 
-What Casement sees as `state`:
+What EveryScreen sees as `state`:
 
 | | |
 |---|---|
@@ -114,12 +114,13 @@ What Casement sees as `state`:
 
 ## Things to know
 
-- **KDrive only.** The server needs `x2goserver`, `x2goserver-x2gokdrive`
-  and `xserver-x2gokdrive` (x2gokdrive 0.0.0.2 or later). Sessions started by x2goclient without "Run in
-  X2GoKDrive" are NX sessions; the plugin doesn't resume those, and they
-  aren't affected. The server must be a little-endian machine (x86, ARM,
-  POWER little-endian), `AllowTcpForwarding` must be on in its sshd, and
-  `localhost` must resolve to its IPv4 loopback address (the default).
+- **KDrive only.** The server needs `x2goserver`, `x2goserver-x2gokdrive` and
+  `xserver-x2gokdrive` (x2gokdrive 0.0.0.2 or later). Sessions started by
+  x2goclient without "Run in X2GoKDrive" are NX sessions; the plugin doesn't
+  resume those, and they aren't affected. The server must be a little-endian
+  machine (x86, ARM, POWER little-endian), `AllowTcpForwarding` must be on in
+  its sshd, and `localhost` must resolve to its IPv4 loopback address (the
+  default).
 - **Host keys.** The plugin never asks and never writes: it reads
   `%USERPROFILE%\.ssh\known_hosts`, `known_hosts2` and
   `%ProgramData%\ssh\ssh_known_hosts`, with hashed names and `[host]:port`
@@ -131,7 +132,7 @@ What Casement sees as `state`:
   ECDSA or RSA keys. The plugin offers the key types `known_hosts` lists for
   the server first, then Ed25519, ECDSA and RSA, like OpenSSH.
 - **Sign-in.** Servers allow six attempts by default (`MaxAuthTries`) and
-  count every key they refuse, so when Casement has a password the plugin
+  count every key they refuse, so when EveryScreen has a password the plugin
   offers at most four keys before trying it. Keyboard-interactive prompts
   that ask for a password get it; other prompts (one-time codes) can't be
   answered in protocol v1, and the plugin then fails saying so.
@@ -151,33 +152,33 @@ What Casement sees as `state`:
   the modifier state that comes with each event.
 - **What the protocol doesn't say, and what the plugin assumes:**
   - *AltGr:* Windows puts a left Ctrl press in front of every AltGr press.
-    Whether Casement forwards it isn't specified, so the plugin handles both:
+    Whether EveryScreen forwards it isn't specified, so the plugin handles both:
     a left Ctrl followed by right Alt within 50 ms is dropped, together with
     its release; otherwise left Ctrl counts. (Ctrl pressed and AltGr within
     50 ms of it therefore gives AltGr alone.)
-  - *Key repeat:* if Casement sends repeated key-down messages for a held
+  - *Key repeat:* if EveryScreen sends repeated key-down messages for a held
     key, those are the repeats. If it doesn't, the plugin repeats the last
     key held down itself, with Windows' repeat delay (plus 150 ms) and rate,
     until the key is released, at most for 30 seconds. The first repeat
-    Casement sends switches the plugin's own off for the connection.
+    EveryScreen sends switches the plugin's own off for the connection.
   - *Caps Lock and Num Lock* start as Windows reports them to the plugin
     when the connection opens. After that the plugin follows the Caps Lock
-    and Num Lock keys Casement forwards. If they get out of step (a lock key
-    pressed while Casement didn't have the keyboard), reconnecting brings
+    and Num Lock keys EveryScreen forwards. If they get out of step (a lock key
+    pressed while EveryScreen didn't have the keyboard), reconnecting brings
     them back in step.
 - **Clipboard.** Text only, the CLIPBOARD selection (the one Ctrl+C and
   Ctrl+V use), not PRIMARY (select and middle-click); images on the remote
   clipboard aren't passed on.
 - **Picture.** The server sends changes as JPEG (quality 70, lower while it
   is busy) and replaces them with lossless PNG tiles as soon as it is idle.
-  It doesn't send the pointer's position, so Casement shows the cursor at
+  It doesn't send the pointer's position, so EveryScreen shows the cursor at
   the local pointer.
 - **Not in this version:** sound, file sharing, printing, single
   applications, several monitors, and the UDP frame transport (which
   wouldn't pass through SSH).
-- **Logging.** The plugin logs to stderr, which Casement copies into its log;
-  `CASEMENT_X2GO_LOG=debug` adds every server command it runs.
-  `CASEMENT_X2GO_KNOWN_HOSTS` names a known_hosts file to read instead of the
+- **Logging.** The plugin logs to stderr, which EveryScreen copies into its log;
+  `EVERYSCREEN_X2GO_LOG=debug` adds every server command it runs.
+  `EVERYSCREEN_X2GO_KNOWN_HOSTS` names a known_hosts file to read instead of the
   user's and the system's; it is meant for tests.
 
 ## Building
@@ -226,7 +227,7 @@ found.
   known_hosts matching (plain, patterns, hashed, markers) and fingerprints,
   scancode translation, layouts, and the key event scheme.
 - **End-to-end tests** (`ctest -L e2e`) run the plugin through
-  `tools/sim`, Casement's side of the protocol, against a real X2Go server:
+  `tools/sim`, EveryScreen's side of the protocol, against a real X2Go server:
   password and key sign-in (also a key with a passphrase), a wrong password,
   an unknown host key and pinned keys, the first picture, typing into an
   xterm, a click, the cursor, the clipboard both ways, resizing, suspending
@@ -249,11 +250,11 @@ found.
   ```
 
   Without `X2GO_E2E_HOST` the end-to-end tests are skipped, unless
-  `CASEMENT_E2E=1` is set; then a missing server is a failure.
-- **By hand:** `casement-sim` plays Casement's side for one connection:
+  `EVERYSCREEN_E2E=1` is set; then a missing server is a failure.
+- **By hand:** `everyscreen-sim` plays EveryScreen's side for one connection:
 
   ```
-  casement-sim casement-x2go.exe "x2go://ann@server?command=XFCE" --password … --seconds 20 --out .
+  everyscreen-sim everyscreen-x2go.exe "x2go://ann@server?command=XFCE" --password … --seconds 20 --out .
   ```
 
 ## Protocol v2
@@ -271,18 +272,18 @@ workarounds above:
   user accepts a key, instead of reading the user's.
 - **P9, initial size:** start the session at the tab's size; now it starts
   at 1024×768, or at the size of a `resize` that arrived first, and is
-  resized when Casement sends one.
+  resized when EveryScreen sends one.
 
-Open questions that only Casement's behaviour can settle, and the plugin's
+Open questions that only EveryScreen's behaviour can settle, and the plugin's
 answer for now (see "Things to know"):
 
-1. Does Casement forward the left Ctrl Windows sends before AltGr? (The
+1. Does EveryScreen forward the left Ctrl Windows sends before AltGr? (The
    plugin drops it when right Alt follows within 50 ms.)
-2. Does Casement forward key repeats? (The plugin repeats held keys itself
+2. Does EveryScreen forward key repeats? (The plugin repeats held keys itself
    until it sees one.)
-3. Can Casement tell the plugin the lock key states, for example with P4
+3. Can EveryScreen tell the plugin the lock key states, for example with P4
    (focus)? (The plugin reads them once at start.)
-4. When does Casement send its first `resize`? (Any time; before the
+4. When does EveryScreen send its first `resize`? (Any time; before the
    session starts it sets the starting size.)
 
 ## Licensing
@@ -302,10 +303,10 @@ OpenBSD and OpenSSH in libssh2 in `libssh2-parts.txt`:
 | zlib | 1.3.1 (MinGW build); vcpkg's (MSVC build) | Zlib | https://zlib.net |
 | nlohmann/json | 3.12.0, vendored in `third_party/nlohmann/` | MIT ([LICENSE.MIT](third_party/nlohmann/LICENSE.MIT)) | https://github.com/nlohmann/json |
 
-Casement itself is a separate program that talks to this plugin only through
+EveryScreen itself is a separate program that talks to this plugin only through
 the documented protocol in [docs/plugin-protocol.md](docs/plugin-protocol.md);
 the plugin's licence does not extend to it. That document is a copy from
-[Inkbraid-Casement/casement-plugin-protocol](https://github.com/Inkbraid-Casement/casement-plugin-protocol),
+[Inkbraid-EveryScreen/everyscreen-plugin-protocol](https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-protocol),
 licensed CC BY 4.0. The icon is the project's own artwork
 (`tools/make-icon.py`).
 

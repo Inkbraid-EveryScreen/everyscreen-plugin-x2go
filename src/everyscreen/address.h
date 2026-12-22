@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace casement {
+namespace everyscreen {
 
 struct Address {
     std::string scheme;  // lower case
@@ -40,4 +40,4 @@ std::optional<std::string> percent_decode(std::string_view text);
 /// Percent-encodes everything but RFC 3986 unreserved characters.
 std::string percent_encode(std::string_view text);
 
-}  // namespace casement
+}  // namespace everyscreen

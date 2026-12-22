@@ -2,7 +2,7 @@
 //
 // The server types characters through its own XKB keymap (rules evdev,
 // the layout chosen at session start), so the client sends positions on
-// the keyboard: X keycodes, which are Linux evdev codes + 8. Casement's
+// the keyboard: X keycodes, which are Linux evdev codes + 8. EveryScreen's
 // set-1 scancodes map onto them with a table.
 //
 // How the server applies key events shapes everything here: every
@@ -34,7 +34,7 @@
 
 namespace x2go::keys {
 
-/// The X keycode for a Casement scancode (set 1, 0x100 added for E0
+/// The X keycode for an EveryScreen scancode (set 1, 0x100 added for E0
 /// keys), or 0 for keys without one.
 std::uint8_t x_keycode(std::uint32_t scancode);
 
@@ -66,7 +66,7 @@ struct RepeatTiming {
     std::chrono::milliseconds interval{33};
 };
 /// Windows' keyboard repeat delay and rate, with a margin added to the
-/// delay so that repeats Casement forwards itself arrive first.
+/// delay so that repeats EveryScreen forwards itself arrive first.
 RepeatTiming windows_repeat_timing();
 
 struct Action {
@@ -81,23 +81,23 @@ public:
 
     Keyboard(bool ralt_altgr, LockState locks, RepeatTiming timing = {});
 
-    /// A `key` message from Casement.
+    /// A `key` message from EveryScreen.
     std::vector<Action> key(std::uint32_t scancode, bool down, Clock::time_point now);
     /// A `pointer` message: position and the button mask (1 left, 2 middle,
     /// 4 right).
     std::vector<Action> pointer(std::int32_t x, std::int32_t y, std::uint32_t buttons);
     /// A `wheel` message: notches, positive away from the user.
     std::vector<Action> wheel(std::int32_t delta);
-    /// Key repeats this side generates, when Casement doesn't send its own.
+    /// Key repeats this side generates, when EveryScreen doesn't send its own.
     std::vector<Action> tick(Clock::time_point now);
     /// When `tick` has something to do next.
     std::optional<Clock::time_point> next_tick() const;
 
     /// The modifier mask for the next event.
     std::uint32_t mask() const;
-    /// Whether Casement was seen sending key repeats (a second key down
+    /// Whether EveryScreen was seen sending key repeats (a second key down
     /// without an up).
-    bool casement_repeats() const { return casement_repeats_; }
+    bool everyscreen_repeats() const { return everyscreen_repeats_; }
 
 private:
     enum Mod { lshift, rshift, lctrl, rctrl, lalt, ralt, lwin, rwin, mod_count };
@@ -126,7 +126,7 @@ private:
     std::int64_t pointer_x_ = -1;
     std::int64_t pointer_y_ = -1;
     std::uint32_t buttons_ = 0;
-    bool casement_repeats_ = false;
+    bool everyscreen_repeats_ = false;
 
     struct Repeat {
         std::uint32_t scancode = 0;

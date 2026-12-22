@@ -1,13 +1,13 @@
 {
-  "format": "casement-plugin",
+  "format": "everyscreen-plugin",
   "version": 1,
   "id": "x2go",
   "name": "X2Go",
   "description": "X2Go desktop sessions (KDrive) over SSH",
   "icon": "icon.png",
-  "program": "casement-x2go.exe",
+  "program": "everyscreen-x2go.exe",
   "args": [],
-  "homepage": "https://github.com/Inkbraid-Casement/casement-plugin-x2go",
+  "homepage": "https://github.com/Inkbraid-EveryScreen/everyscreen-plugin-x2go",
   "capabilities": ["password", "clipboard", "cursor", "resize"],
   "connections": [
     {

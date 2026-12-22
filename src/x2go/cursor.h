@@ -1,5 +1,5 @@
 // Cursor shapes from x2gokdrive's CURSOR messages, as straight RGBA for
-// Casement. Two kinds arrive, told apart by their data size:
+// EveryScreen. Two kinds arrive, told apart by their data size:
 // - width x height x 4: an ARGB cursor, 32-bit pixels with premultiplied
 //   alpha, bytes B, G, R, A;
 // - width x height x 2: a core cursor: the source bitmap and then the mask

@@ -207,7 +207,7 @@ TEST(reads_connection_settings) {
     CHECK(d->resume);
     CHECK(!d->terminate_on_close);
     CHECK(d->hostkey.empty());
-    // Casement's user name wins over the address's.
+    // EveryScreen's user name wins over the address's.
     CHECK_EQ(parse_options("x2go://ann@server", "bob", error)->user, std::string("bob"));
     CHECK(parse_options("x2go://server?close=suspend", "", error).has_value());
 

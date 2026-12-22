@@ -9,18 +9,18 @@
 #include <format>
 #include <mutex>
 
-#include "casement/log.h"
-#include "casement/text.h"
+#include "everyscreen/log.h"
+#include "everyscreen/text.h"
 
 namespace x2go::ssh {
 
-namespace log = casement::log;
+namespace log = everyscreen::log;
 
 namespace {
 
 constexpr int setup_timeout_ms = 20000;
 
-std::string socket_error(int code) { return casement::system_message(static_cast<unsigned long>(code)); }
+std::string socket_error(int code) { return everyscreen::system_message(static_cast<unsigned long>(code)); }
 
 /// The host key algorithms (method names) for a key type in known_hosts.
 std::vector<std::string> algorithms_for(const std::string& type) {

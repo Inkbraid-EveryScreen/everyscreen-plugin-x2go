@@ -53,8 +53,8 @@ jobs:
         run: ci/package.sh build build/vcpkg_installed/x64-windows-static dist
       - name: Zip
         shell: pwsh
-        run: Compress-Archive -Path dist/x2go -DestinationPath "casement-x2go-${{ github.ref_name }}-windows-x64.zip"
+        run: Compress-Archive -Path dist/x2go -DestinationPath "everyscreen-x2go-${{ github.ref_name }}-windows-x64.zip"
       - uses: softprops/action-gh-release@v2
         with:
-          files: casement-x2go-${{ github.ref_name }}-windows-x64.zip
+          files: everyscreen-x2go-${{ github.ref_name }}-windows-x64.zip
           generate_release_notes: true
